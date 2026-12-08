@@ -74,8 +74,9 @@ import java.util.function.Consumer;
 
 public class ViaProxy {
 
+    public static final String DISPLAY_NAME = "ViaBedrockPeaks";
     public static final String VERSION = "${version}";
-    public static final String IMPL_VERSION = "git-ViaProxy-${version}:${commit_hash}";
+    public static final String IMPL_VERSION = "git-ViaBedrockPeaks-${version}:${commit_hash}";
 
     public static final LambdaManager EVENT_MANAGER = LambdaManager.threadSafe(new LambdaMetaFactoryGenerator(JavaBypass.TRUSTED_LOOKUP));
     private static /*final*/ File CWD;
@@ -176,7 +177,7 @@ public class ViaProxy {
             System.exit(1);
         }
 
-        Logger.LOGGER.info("Initializing ViaProxy {} v{} ({}) (Injected using {})...", useUI ? "GUI" : "CLI", VERSION, IMPL_VERSION, injectionMethod);
+        Logger.LOGGER.info("Initializing {} {} v{} ({}) (Injected using {})...", DISPLAY_NAME, useUI ? "GUI" : "CLI", VERSION, IMPL_VERSION, injectionMethod);
         Logger.LOGGER.info("Using java version: {} {} ({}) on {}", System.getProperty("java.vm.name"), System.getProperty("java.version"), System.getProperty("java.vendor"), System.getProperty("os.name"));
         Logger.LOGGER.info("Available memory (bytes): {}", Runtime.getRuntime().maxMemory());
         Logger.LOGGER.info("Working directory: {}", CWD.getAbsolutePath());

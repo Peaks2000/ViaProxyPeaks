@@ -26,6 +26,7 @@ import net.raphimc.vialegacy.api.LegacyProtocolVersion;
 import net.raphimc.viaproxy.ViaProxy;
 import net.raphimc.viaproxy.protocoltranslator.viaproxy.ViaProxyConfig;
 import net.raphimc.viaproxy.saves.impl.accounts.ClassicAccount;
+import net.raphimc.viaproxy.saves.impl.accounts.BedrockAccount;
 import net.raphimc.viaproxy.ui.I18n;
 import net.raphimc.viaproxy.ui.UITab;
 import net.raphimc.viaproxy.ui.ViaProxyWindow;
@@ -40,6 +41,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
 
@@ -79,7 +81,7 @@ public class GeneralTab extends UITab {
         LinkLabel discord = new LinkLabel("Discord", "https://discord.gg/viaversion");
         GBC.create(header).grid(0, 0).width(0).insets(BORDER_PADDING, BORDER_PADDING, 0, 0).anchor(GBC.NORTHWEST).add(discord);
 
-        JLabel title = new JLabel("ViaProxy");
+        JLabel title = new JLabel(ViaProxy.DISPLAY_NAME);
         title.setFont(title.getFont().deriveFont(30F));
         GBC.create(header).grid(1, 0).weightx(1).width(0).insets(BORDER_PADDING, 0, 0, 0).anchor(GBC.CENTER).add(title);
 
@@ -223,7 +225,25 @@ public class GeneralTab extends UITab {
         this.stateLabel.setVisible(true);
     }
 
+    public boolean hostBedrockWorld(final SocketAddress target, final BedrockAccount account) {
+        if (!this.stateButton.isEnabled()) return false;
+        final int accountIndex = account == null ? -1 : ViaProxy.getSaveManager().accountsSave.getAccounts().indexOf(account);
+        if (account != null && accountIndex < 0) return false;
+        if (this.stateButton.getText().equals(I18n.get("tab.general.state.stop"))) this.stop();
+        this.viaProxyWindow.accountsTab.markSelected(accountIndex);
+        this.serverAddress.setText(AddressUtil.toString(target));
+        this.serverVersion.setSelectedItem(BedrockProtocolVersion.BEDROCK_LATEST);
+        this.authMethod.setSelectedItem(account == null ? ViaProxyConfig.AuthMethod.NONE : ViaProxyConfig.AuthMethod.ACCOUNT);
+        this.viaProxyWindow.contentPane.setSelectedIndex(0);
+        this.start(target, account);
+        return true;
+    }
+
     private void start() {
+        this.start(null, null);
+    }
+
+    private void start(final SocketAddress discoveredTarget, final BedrockAccount worldAccount) {
         final Object selectedVersion = this.serverVersion.getSelectedItem();
         if (!(selectedVersion instanceof ProtocolVersion)) {
             ViaProxyWindow.showError(I18n.get("tab.general.error.no_server_version_selected"));
@@ -267,7 +287,7 @@ public class GeneralTab extends UITab {
                         ViaProxy.getConfig().getProxy().setAccount(new ClassicAccount(path[0], path[1]));
                     } else {
                         try {
-                            ViaProxy.getConfig().getBackend().setAddress(AddressUtil.parse(serverAddress, serverVersion));
+                            ViaProxy.getConfig().getBackend().setWorldAddress(discoveredTarget != null ? discoveredTarget : AddressUtil.parse(serverAddress, serverVersion), worldAccount);
                         } catch (Throwable t) {
                             throw new IllegalArgumentException(I18n.get("tab.general.error.invalid_server_address"));
                         }
@@ -279,7 +299,9 @@ public class GeneralTab extends UITab {
                         }
                     }
                     try {
-                        ViaProxy.getConfig().getFrontend().setBindAddress(AddressUtil.parse(bindAddress, null));
+                        final SocketAddress frontend = AddressUtil.parse(bindAddress, null);
+                        ViaProxy.getConfig().getFrontend().setBindAddress(worldAccount != null && frontend instanceof InetSocketAddress ip
+                                ? new InetSocketAddress("127.0.0.1", ip.getPort()) : frontend);
                     } catch (Throwable t) {
                         throw new IllegalArgumentException(I18n.get("tab.general.error.invalid_bind_address"));
                     }

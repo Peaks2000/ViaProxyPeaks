@@ -17,12 +17,19 @@
  */
 package net.raphimc.viaproxy.proxy.session;
 
-import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
-import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
+import io.netty.channel.socket.nio.NioDatagramChannel;
+import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
+import net.raphimc.viabedrock.protocol.storage.AuthData;
+import net.raphimc.viaproxy.util.address.BedrockRakNetAddress;
+import net.raphimc.viaproxy.util.bedrock.LanIdentity;
+import net.raphimc.viaproxy.util.bedrock.LanSignaling;
+import net.raphimc.viaproxy.util.bedrock.FriendRpcSignaling;
+import org.cloudburstmc.netty.channel.raknet.RakChannelFactory;
+import org.cloudburstmc.netty.channel.raknet.config.RakChannelOption;
 import net.raphimc.minecraftauth.bedrock.BedrockAuthManager;
 import net.raphimc.minecraftauth.bedrock.model.MinecraftMultiplayerToken;
 import net.raphimc.netminecraft.util.EventLoops;
@@ -41,7 +48,7 @@ import java.net.SocketAddress;
 
 public class BedrockProxyConnection extends ProxyConnection {
 
-    private SocketAddress serverAddress;
+    private AuthData lanAuth;
 
     public BedrockProxyConnection(final ChannelInitializer<Channel> channelInitializer, final Channel c2p) {
         super(channelInitializer, c2p);
@@ -49,17 +56,33 @@ public class BedrockProxyConnection extends ProxyConnection {
 
     @Override
     public void initialize(final TransportType transportType, final Bootstrap bootstrap) {
+        final SocketAddress serverAddress = this.getServerAddress();
+        final int timeout = ViaProxy.getConfig().getBackend().getConnectTimeout();
+        bootstrap.group(EventLoops.getClientEventLoop(TransportType.NIO))
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, timeout)
+                .attr(ProxyConnection.PROXY_CONNECTION_ATTRIBUTE_KEY, this)
+                .handler(this.channelInitializer);
+        if (serverAddress instanceof BedrockRakNetAddress) {
+            bootstrap.channelFactory(RakChannelFactory.client(NioDatagramChannel.class))
+                    .option(RakChannelOption.RAK_PROTOCOL_VERSION, ProtocolConstants.BEDROCK_RAKNET_PROTOCOL_VERSION)
+                    .option(RakChannelOption.RAK_CONNECT_TIMEOUT, (long) timeout);
+            this.channelFuture = bootstrap.register().syncUninterruptibly();
+            return;
+        }
+
         final NetherNetClientSignaling netherNetSignaling;
-        if (this.serverAddress instanceof NetherNetLanAddress) {
-            netherNetSignaling = new NetherNetDiscoverySignaling();
-        } else if (this.serverAddress instanceof NetherNetXboxAddress || this.serverAddress instanceof NetherNetXboxJsonRpcAddress) {
+        if (serverAddress instanceof NetherNetLanAddress) {
+            netherNetSignaling = new LanSignaling();
+        } else if (serverAddress instanceof NetherNetXboxAddress || serverAddress instanceof NetherNetXboxJsonRpcAddress) {
             if (this.getUserOptions().account() instanceof BedrockAccount bedrockAccount) {
-                if (this.serverAddress instanceof NetherNetXboxAddress) {
+                if (serverAddress instanceof NetherNetXboxAddress) {
                     netherNetSignaling = new NetherNetXboxSignaling(bedrockAccount.getAuthManager().getMinecraftSession().getUpToDateUnchecked().getAuthorizationHeader());
-                } else if (this.serverAddress instanceof NetherNetXboxJsonRpcAddress) {
-                    netherNetSignaling = new NetherNetXboxRpcSignaling(bedrockAccount.getAuthManager().getMinecraftSession().getUpToDateUnchecked().getAuthorizationHeader());
+                } else if (serverAddress instanceof NetherNetXboxJsonRpcAddress rpc) {
+                    final String authorization = bedrockAccount.getAuthManager().getMinecraftSession().getUpToDateUnchecked().getAuthorizationHeader();
+                    netherNetSignaling = rpc.signalingId() == null ? new NetherNetXboxRpcSignaling(authorization)
+                            : new FriendRpcSignaling(authorization, rpc.signalingId());
                 } else {
-                    throw new IllegalStateException("Unsupported NetherNet address type: " + this.serverAddress.getClass().getName());
+                    throw new IllegalStateException("Unsupported NetherNet address type: " + serverAddress.getClass().getName());
                 }
             } else {
                 this.kickClient("§cThe configured target server requires Xbox signaling, but no Minecraft: Bedrock Edition account is selected.");
@@ -70,7 +93,10 @@ public class BedrockProxyConnection extends ProxyConnection {
         }
 
         final OperatorIdentity identity;
-        if (this.getUserOptions().account() instanceof BedrockAccount bedrockAccount) {
+        if (serverAddress instanceof NetherNetLanAddress lan) {
+            this.lanAuth = LanIdentity.create(lan.nonce());
+            identity = OperatorIdentity.fromToken(this.lanAuth.getSessionKeyPair(), this.lanAuth.getMultiplayerToken(), "self");
+        } else if (this.getUserOptions().account() instanceof BedrockAccount bedrockAccount) {
             final BedrockAuthManager authManager = bedrockAccount.getAuthManager();
             final MinecraftMultiplayerToken multiplayerToken = authManager.getMinecraftMultiplayerToken().getUpToDateUnchecked();
             identity = OperatorIdentity.fromToken(authManager.getSessionKeyPair(), multiplayerToken.getToken(), "https://authorization.franchise.minecraft-services.net/");
@@ -78,22 +104,15 @@ public class BedrockProxyConnection extends ProxyConnection {
             identity = null;
         }
 
-        bootstrap
-                .group(EventLoops.getClientEventLoop(TransportType.NIO))
-                .channelFactory(NetherNetChannelFactory.client(netherNetSignaling))
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, ViaProxy.getConfig().getBackend().getConnectTimeout())
-                .option(NetherChannelOption.NETHER_CLIENT_HANDSHAKE_TIMEOUT_MS, ViaProxy.getConfig().getBackend().getConnectTimeout())
+        bootstrap.channelFactory(NetherNetChannelFactory.client(netherNetSignaling))
+                .option(NetherChannelOption.NETHER_CLIENT_HANDSHAKE_TIMEOUT_MS, timeout)
                 .option(NetherChannelOption.NETHER_CLIENT_MAX_HANDSHAKE_ATTEMPTS, 1)
-                .option(NetherChannelOption.NETHER_CLIENT_IDENTITY, identity)
-                .attr(ProxyConnection.PROXY_CONNECTION_ATTRIBUTE_KEY, this)
-                .handler(this.channelInitializer);
+                .option(NetherChannelOption.NETHER_CLIENT_IDENTITY, identity);
         this.channelFuture = bootstrap.register().syncUninterruptibly();
     }
 
-    @Override
-    public ChannelFuture connectToServer(final SocketAddress serverAddress, final ProtocolVersion targetVersion) {
-        this.serverAddress = serverAddress;
-        return super.connectToServer(serverAddress, targetVersion);
+    public AuthData getLanAuth() {
+        return this.lanAuth;
     }
 
 }

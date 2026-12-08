@@ -51,6 +51,8 @@ public class ViaProxyWindow extends JFrame {
     public final AdvancedTab advancedTab = new AdvancedTab(this);
     public final AccountsTab accountsTab = new AccountsTab(this);
     public final RealmsTab realmsTab = new RealmsTab(this);
+    public final BedrockWorldsTab lanWorldsTab = new BedrockWorldsTab(this, false);
+    public final BedrockWorldsTab xboxWorldsTab = new BedrockWorldsTab(this, true);
     public final UISettingsTab uiSettingsTab = new UISettingsTab(this);
 
     private ImageIcon icon;
@@ -88,7 +90,7 @@ public class ViaProxyWindow extends JFrame {
     }
 
     private void initWindow() {
-        this.setTitle("ViaProxy v" + ViaProxy.VERSION);
+        this.setTitle(ViaProxy.DISPLAY_NAME + " v" + ViaProxy.VERSION);
         this.setIconImage(this.icon.getImage());
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.addWindowListener(new WindowAdapter() {
@@ -155,7 +157,7 @@ public class ViaProxyWindow extends JFrame {
     }
 
     public static void showNotification(final String message, final int type) {
-        JOptionPane.showMessageDialog(ViaProxy.getForegroundWindow(), message, "ViaProxy", type);
+        JOptionPane.showMessageDialog(ViaProxy.getForegroundWindow(), message, ViaProxy.DISPLAY_NAME, type);
     }
 
 }

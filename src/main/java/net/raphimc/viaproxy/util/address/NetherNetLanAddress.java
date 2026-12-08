@@ -20,14 +20,27 @@ package net.raphimc.viaproxy.util.address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 
-public class NetherNetLanAddress extends InetSocketAddress implements NetherNetAddress {
+public class NetherNetLanAddress extends InetSocketAddress implements NetherNetAddress, BedrockWorldAddress {
+
+    private final String nonce;
 
     public NetherNetLanAddress(final InetAddress addr, final int port) {
+        this(addr, port, null);
+    }
+
+    public NetherNetLanAddress(final InetAddress addr, final int port, final String nonce) {
         super(addr, port);
+        this.nonce = nonce;
     }
 
     public NetherNetLanAddress(final String hostname, final int port) {
         super(hostname, port);
+        this.nonce = null;
+    }
+
+    @Override
+    public String nonce() {
+        return this.nonce;
     }
 
 }

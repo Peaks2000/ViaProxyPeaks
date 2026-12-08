@@ -43,6 +43,8 @@ import net.raphimc.viaproxy.saves.impl.accounts.BedrockAccount;
 import net.raphimc.viaproxy.saves.impl.accounts.MicrosoftAccount;
 import net.raphimc.viaproxy.util.Proxy;
 import net.raphimc.viaproxy.util.logging.Logger;
+import net.raphimc.viaproxy.proxy.session.BedrockProxyConnection;
+import net.raphimc.viaproxy.util.address.BedrockWorldAddress;
 
 import java.net.Authenticator;
 import java.security.PrivateKey;
@@ -57,6 +59,9 @@ public class ExternalInterface {
     public static void fillPlayerData(final ProxyConnection proxyConnection) {
         Logger.u_info("auth", proxyConnection, "Filling player data");
         try {
+            if (proxyConnection instanceof BedrockProxyConnection bedrock && bedrock.getLanAuth() != null) {
+                proxyConnection.getUserConnection().put(bedrock.getLanAuth());
+            }
             if (proxyConnection.getUserOptions().account() != null) {
                 final Account account = proxyConnection.getUserOptions().account();
 
@@ -82,9 +87,14 @@ public class ExternalInterface {
                     user.put(new ChatSession1_19_0(uuid, privateKey, new ProfileKey(expiresAtMillis, publicKeyBytes, playerCertificates.getLegacyPublicKeySignature())));
                     user.put(new ChatSession1_19_1(uuid, privateKey, new ProfileKey(expiresAtMillis, publicKeyBytes, keySignature)));
                     user.put(new ChatSession1_19_3(uuid, privateKey, new ProfileKey(expiresAtMillis, publicKeyBytes, keySignature)));
-                } else if (proxyConnection.getServerVersion().equals(BedrockProtocolVersion.BEDROCK_LATEST) && account instanceof BedrockAccount bedrockAccount) {
+                } else if (proxyConnection.getServerVersion().equals(BedrockProtocolVersion.BEDROCK_LATEST) && account instanceof BedrockAccount bedrockAccount
+                        && !user.has(AuthData.class)) {
                     final MinecraftMultiplayerToken multiplayerToken = bedrockAccount.getAuthManager().getMinecraftMultiplayerToken().getUpToDate();
-                    user.put(new AuthData(multiplayerToken.getToken(), bedrockAccount.getAuthManager().getSessionKeyPair(), bedrockAccount.getAuthManager().getDeviceId()));
+                    final AuthData auth = new AuthData(multiplayerToken.getToken(), bedrockAccount.getAuthManager().getSessionKeyPair(), bedrockAccount.getAuthManager().getDeviceId());
+                    if (proxyConnection.getServerAddress() instanceof BedrockWorldAddress target) {
+                        auth.setClientHostedNonce(target.nonce());
+                    }
+                    user.put(auth);
                 }
             }
 

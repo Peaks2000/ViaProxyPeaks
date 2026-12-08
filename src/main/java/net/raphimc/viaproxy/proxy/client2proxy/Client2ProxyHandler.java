@@ -55,6 +55,7 @@ import net.raphimc.viaproxy.proxy.session.UserOptions;
 import net.raphimc.viaproxy.proxy.util.*;
 import net.raphimc.viaproxy.util.*;
 import net.raphimc.viaproxy.util.logging.Logger;
+import net.raphimc.viaproxy.util.address.BedrockWorldAddress;
 
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -193,6 +194,15 @@ public class Client2ProxyHandler extends SimpleChannelInboundHandler<Packet> {
         if (isJavaBetaPing || isBedrockPing) {
             if (!ViaProxy.getConfig().getFrontend().getMotd().getDescription().isBlank()) {
                 this.proxyConnection.kickClient(ViaProxy.getConfig().getFrontend().getMotd().getDescription());
+            } else if (isBedrockPing && serverAddress instanceof BedrockWorldAddress) {
+                final MCPingResponse response = new MCPingResponse();
+                response.description = ViaProxy.DISPLAY_NAME + " · Bedrock world";
+                response.version = new MCPingResponse.Version();
+                response.version.name = ViaProxy.DISPLAY_NAME;
+                response.version.protocol = clientVersion.getOriginalVersion();
+                response.players = new MCPingResponse.Players();
+                this.proxyConnection.getC2P().writeAndFlush(new S2CStatusResponsePacket(new Gson().toJson(response))).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+                this.proxyConnection.getC2P().writeAndFlush(new S2CStatusPongResponsePacket(0)).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
             } else if (isBedrockPing) {
                 StatusPingUtil.pingBedrockNetherNetHttp(serverAddress).thenAccept(response -> {
                     final MCPingResponse javaResponse = StatusPingUtil.convertToJavaPingResponse(response);
@@ -209,7 +219,10 @@ public class Client2ProxyHandler extends SimpleChannelInboundHandler<Packet> {
             return;
         }
 
-        final UserOptions userOptions = new UserOptions(ViaProxy.getConfig().getBackend().getAuthMethod() == ViaProxyConfig.AuthMethod.ACCOUNT ? ViaProxy.getConfig().getProxy().getAccount() : null);
+        final var backend = ViaProxy.getConfig().getBackend();
+        final UserOptions userOptions = new UserOptions(backend.getAuthMethod() == ViaProxyConfig.AuthMethod.ACCOUNT
+                ? backend.getWorldAccount() != null ? backend.getWorldAccount() : ViaProxy.getConfig().getProxy().getAccount()
+                : null);
         if (packet.intendedState.getConnectionState() == ConnectionState.LOGIN && serverVersion.equals(ProtocolTranslator.AUTO_DETECT_PROTOCOL)) {
             final SocketAddress finalServerAddress = serverAddress;
             final HostAndPort finalClientHandshakeAddress = clientHandshakeAddress;

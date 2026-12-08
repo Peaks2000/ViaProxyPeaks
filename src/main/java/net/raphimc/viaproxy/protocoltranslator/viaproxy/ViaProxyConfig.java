@@ -17,6 +17,7 @@
  */
 package net.raphimc.viaproxy.protocoltranslator.viaproxy;
 
+import net.raphimc.viaproxy.saves.impl.accounts.BedrockAccount;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.lenni0451.optconfig.ConfigContext;
 import net.lenni0451.optconfig.ConfigLoader;
@@ -511,12 +512,23 @@ public class ViaProxyConfig {
         @TypeSerializer(ProxyTypeSerializer.class)
         private net.raphimc.viaproxy.util.Proxy proxy = null;
 
+        private transient BedrockAccount worldAccount;
+
+        public BedrockAccount getWorldAccount() {
+            return this.worldAccount;
+        }
+
         public SocketAddress getAddress() {
             return this.address;
         }
 
         public void setAddress(final SocketAddress address) {
+            this.setWorldAddress(address, null);
+        }
+
+        public void setWorldAddress(final SocketAddress address, final BedrockAccount account) {
             this.address = address;
+            this.worldAccount = account;
             ViaProxyConfig.this.save();
         }
 

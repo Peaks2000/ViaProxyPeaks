@@ -26,6 +26,7 @@ import net.raphimc.netminecraft.util.MinecraftServerAddress;
 import net.raphimc.viabedrock.api.BedrockProtocolVersion;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
 import net.raphimc.viaproxy.util.address.NetherNetLanAddress;
+import net.raphimc.viaproxy.util.address.BedrockRakNetAddress;
 import net.raphimc.viaproxy.util.address.NetherNetXboxAddress;
 import net.raphimc.viaproxy.util.address.NetherNetXboxJsonRpcAddress;
 
@@ -37,6 +38,9 @@ public class AddressUtil {
     public static SocketAddress parse(final String serverAddress, final ProtocolVersion version) {
         if (serverAddress.startsWith("file://") || serverAddress.startsWith("unix://")) { // Unix Socket
             return new DomainSocketAddress(serverAddress.substring(serverAddress.indexOf("://") + 3));
+        } else if (serverAddress.startsWith("raknet://")) {
+            final HostAndPort target = HostAndPort.fromString(serverAddress.substring("raknet://".length()));
+            return new BedrockRakNetAddress(target.getHost(), target.getPortOrDefault(ServerAddress.DEFAULT_BEDROCK_PORT), null);
         } else if (serverAddress.startsWith("nethernet-lan://")) { // NetherNet LAN Address
             final HostAndPort hostAndPort = HostAndPort.fromString(serverAddress.substring(serverAddress.indexOf("://") + 3));
             if (hostAndPort.getHost().isBlank()) {
@@ -45,7 +49,7 @@ public class AddressUtil {
             return new NetherNetLanAddress(hostAndPort.getHost(), hostAndPort.getPortOrDefault(ServerAddress.DEFAULT_BEDROCK_NETHERNET_LAN_PORT));
         } else if (serverAddress.startsWith("nethernet-xbox://")) { // NetherNet Xbox Address
             return new NetherNetXboxAddress(serverAddress.substring(serverAddress.indexOf("://") + 3));
-        } else if (serverAddress.startsWith("nethernet-xbox-json-rpc://")) { // NetherNet XBOX JSON RPC Address
+        } else if (serverAddress.startsWith("nethernet-xbox-json-rpc://") || serverAddress.startsWith("nethernet-xbox-rpc://")) { // NetherNet XBOX JSON RPC Address
             return new NetherNetXboxJsonRpcAddress(serverAddress.substring(serverAddress.indexOf("://") + 3));
         } else { // IP Address
             final HostAndPort hostAndPort = HostAndPort.fromString(serverAddress);
@@ -71,12 +75,14 @@ public class AddressUtil {
     public static String toString(final SocketAddress address) {
         if (address instanceof DomainSocketAddress domainSocketAddress) {
             return "unix://" + domainSocketAddress.path();
+        } else if (address instanceof BedrockRakNetAddress rakNetAddress) {
+            return "raknet://" + HostAndPort.fromParts(rakNetAddress.getHostString(), rakNetAddress.getPort());
         } else if (address instanceof NetherNetLanAddress netherNetAddress) {
-            return "nethernet-lan://" + netherNetAddress.getHostString() + ":" + netherNetAddress.getPort();
+            return "nethernet-lan://" + HostAndPort.fromParts(netherNetAddress.getHostString(), netherNetAddress.getPort());
         } else if (address instanceof NetherNetXboxAddress netherNetAddress) {
             return "nethernet-xbox://" + netherNetAddress;
         } else if (address instanceof NetherNetXboxJsonRpcAddress netherNetAddress) {
-            return "nethernet-xbox-rpc://" + netherNetAddress;
+            return "nethernet-xbox-json-rpc://" + netherNetAddress;
         } else if (address instanceof InetSocketAddress inetSocketAddress) {
             return inetSocketAddress.getHostString() + ":" + inetSocketAddress.getPort();
         } else {

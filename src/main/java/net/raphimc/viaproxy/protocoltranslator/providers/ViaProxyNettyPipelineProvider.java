@@ -26,6 +26,10 @@ import net.raphimc.viabedrock.protocol.provider.NettyPipelineProvider;
 import net.raphimc.viaproxy.proxy.session.ProxyConnection;
 
 import javax.crypto.SecretKey;
+import java.security.GeneralSecurityException;
+import net.raphimc.viabedrock.netty.raknet.AesEncryptionCodec;
+import net.raphimc.viabedrock.netty.raknet.MessageCodec;
+import net.raphimc.viaproxy.util.address.BedrockRakNetAddress;
 
 public class ViaProxyNettyPipelineProvider extends NettyPipelineProvider {
 
@@ -42,7 +46,14 @@ public class ViaProxyNettyPipelineProvider extends NettyPipelineProvider {
 
     @Override
     public void enableEncryption(final UserConnection user, final SecretKey key) {
-        // Not needed for NetherNet
+        final ProxyConnection proxy = ProxyConnection.fromUserConnection(user);
+        if (proxy.getServerAddress() instanceof BedrockRakNetAddress) {
+            try {
+                proxy.getChannel().pipeline().addAfter(MessageCodec.NAME, MCPipeline.ENCRYPTION_HANDLER_NAME, new AesEncryptionCodec(key));
+            } catch (GeneralSecurityException e) {
+                throw new IllegalStateException("Could not enable Bedrock RakNet encryption", e);
+            }
+        }
     }
 
 }

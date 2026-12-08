@@ -105,6 +105,9 @@ dependencies {
     includeInJar("net.raphimc:MinecraftAuth:5.0.3-20260923.192703-2") {
         exclude group: "com.google.code.gson", module: "gson"
     }
+    includeInJar("org.cloudburstmc.netty:netty-transport-raknet:2.0.0.CR4-20260921.144528-1") {
+        exclude group: "io.netty"
+    }
     includeInJar("org.cloudburstmc.netty:netty-transport-nethernet:2.0.0.CR4-20261001.235918-13") {
         exclude group: "io.netty"
         exclude group: "org.bouncycastle"
@@ -119,13 +122,13 @@ dependencies {
 }
 
 application {
-    mainClass = "net.raphimc.viaproxy.ViaProxy"
+    mainClass = "ViaProxyPeaks"
 }
 
 jar {
     manifest {
         attributes(
-                "Launcher-Agent-Class": application.mainClass
+                "Launcher-Agent-Class": "net.raphimc.viaproxy.ViaProxy"
         )
     }
 }

@@ -17,10 +17,22 @@
  */
 package net.raphimc.viaproxy.util.address;
 
-public class NetherNetXboxAddress extends org.cloudburstmc.netty.channel.nethernet.config.NetherNetAddress implements NetherNetAddress {
+public class NetherNetXboxAddress extends org.cloudburstmc.netty.channel.nethernet.config.NetherNetAddress implements NetherNetAddress, BedrockWorldAddress {
+
+    private final String nonce;
 
     public NetherNetXboxAddress(final String networkId) {
+        this(networkId, null);
+    }
+
+    public NetherNetXboxAddress(final String networkId, final String nonce) {
         super(networkId);
+        this.nonce = nonce;
+    }
+
+    @Override
+    public String nonce() {
+        return this.nonce;
     }
 
 }
