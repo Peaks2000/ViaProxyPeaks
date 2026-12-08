@@ -1,7 +1,18 @@
-# ViaProxy
-Standalone proxy which allows players to join EVERY Minecraft server version (Classic, Alpha, Beta, Release, Bedrock)
+# ViaProxyPeaks
 
-To download the latest version, go to the [Releases section](#executable-jar-file) and download the latest version.  
+ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.2.0](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.2.0), including its Bedrock packet translation, mappings, and movement and mounting fixes.
+
+The proxy retains ViaProxy's transport, account, and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. The other Via libraries use ViaProxy's upstream dependencies.
+
+Build with JDK 25:
+
+```sh
+git clone --recurse-submodules https://github.com/Peaks2000/ViaProxyPeaks.git
+cd ViaProxyPeaks
+./gradlew build
+```
+
+The executable JAR is in `build/libs/`.
 Using it is very simple, just run the jar file, and it will start a user interface where everything can be configured.  
 For a full user guide go to the [Usage for Players](#usage-for-players-gui) section or the [Usage for Server Owners](#usage-for-server-owners-config) section.
 
@@ -12,7 +23,7 @@ For a full user guide go to the [Usage for Players](#usage-for-players-gui) sect
 - Classic (c0.0.15 - c0.30 including [CPE](https://wiki.vg/Classic_Protocol_Extension))
 - April Fools (3D Shareware, 20w14infinite, 25w14craftmine)
 - Combat Snapshots (Combat Test 8c)
-- Bedrock Edition 1.26.60 (WIP, [Many features are missing](https://github.com/RaphiMC/ViaBedrock#features))
+- Bedrock Edition 26.60–26.63 (experimental, [Many features are missing](https://github.com/RaphiMC/ViaBedrock#features))
 
 ## Supported Client versions
 - Release (1.7.2 - 26.3)
@@ -32,16 +43,18 @@ ViaProxy supports joining to any of the listed server version from any of the li
 
 ## Releases
 ### Executable Jar File
-If you want the executable jar file you can download a stable release from [GitHub Releases](https://github.com/ViaVersion/ViaProxy/releases/latest) or the latest dev version from [GitHub Actions](https://github.com/RaphiMC/ViaProxy/actions/workflows/build.yml) or the [ViaVersion Jenkins](https://ci.viaversion.com/view/Platforms/job/ViaProxy/).
+Build the executable JAR using the instructions above, or download the artifacts from a successful [ViaProxyPeaks build](https://github.com/Peaks2000/ViaProxyPeaks/actions/workflows/build.yml).
 
 ### Docker Image
-ViaProxy docker images can be found on [GitHub Packages](https://github.com/ViaVersion/ViaProxy/pkgs/container/viaproxy).
 
-To run the latest version of ViaProxy you can use the following command:
-```bash
-docker run -it -v /path/to/run:/app/run -p 25568:25568 ghcr.io/viaversion/viaproxy:latest
+After building the JAR, build and run a local image:
+
+```sh
+docker build -t viaproxypeaks .
+docker run -it -v /path/to/run:/app/run -p 25568:25568 viaproxypeaks
 ```
-where ``/path/to/run`` is the path where the ViaProxy data should be stored and ``25568`` is the port ViaProxy should listen on.
+
+Replace `/path/to/run` with the directory where you want to store the proxy configuration.
 
 ## Usage for Players (GUI)
 ![ViaProxy GUI](https://i.imgur.com/RaDWkbK.png)

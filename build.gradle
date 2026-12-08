@@ -64,7 +64,8 @@ dependencies {
     includeInJar "com.viaversion:viarewind-common:4.2.1-SNAPSHOT"
     includeInJar "net.raphimc:ViaLegacy:3.1.1-SNAPSHOT"
     includeInJar "com.viaversion:viaaprilfools-common:4.2.5-SNAPSHOT"
-    includeInJar "net.raphimc:ViaBedrock:0.0.32-20261030.114258-1"
+    // Substituted with the pinned ViaBedrockPeaks source build in settings.gradle.
+    includeInJar "net.raphimc:ViaBedrock:0.0.32-SNAPSHOT"
 
     includeInJar "com.google.guava:guava:33.7.2-jre"
     includeInJar "com.google.code.gson:gson:2.15.0"
