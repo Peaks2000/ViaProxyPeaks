@@ -74,9 +74,9 @@ import java.util.function.Consumer;
 
 public class ViaProxy {
 
-    public static final String DISPLAY_NAME = "ViaBedrockPeaks";
+    public static final String DISPLAY_NAME = "ViaProxyPeaks";
     public static final String VERSION = "${version}";
-    public static final String IMPL_VERSION = "git-ViaBedrockPeaks-${version}:${commit_hash}";
+    public static final String IMPL_VERSION = "git-ViaProxyPeaks-${version}:${commit_hash}";
 
     public static final LambdaManager EVENT_MANAGER = LambdaManager.threadSafe(new LambdaMetaFactoryGenerator(JavaBypass.TRUSTED_LOOKUP));
     private static /*final*/ File CWD;

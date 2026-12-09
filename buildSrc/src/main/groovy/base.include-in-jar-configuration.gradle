@@ -15,3 +15,52 @@ jar {
         exclude("META-INF/*.RSA", "META-INF/*.SF", "META-INF/*.DSA")
     }
 }
+
+// Keep each dependency's notices when multiple archives use the same path.
+def dependencyNotices = tasks.register("collectDependencyNotices", CollectDependencyNotices) {
+    archives.from(configurations.includeInJar)
+    outputDirectory.set(layout.buildDirectory.dir("dependency-notices"))
+}
+
+jar {
+    from(dependencyNotices) {
+        into("META-INF/licenses")
+    }
+}
+
+abstract class CollectDependencyNotices extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract ConfigurableFileCollection getArchives()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+
+    @TaskAction
+    void collectNotices() {
+        File destination = outputDirectory.get().asFile
+        destination.deleteDir()
+
+        archives.each { archive ->
+            new java.util.zip.ZipFile(archive).withCloseable { zip ->
+                zip.entries().each { entry ->
+                    if (!entry.directory && CollectDependencyNotices.isNotice(entry.name)) {
+                        File copy = new File(destination, "${archive.name}/${entry.name}")
+                        if (!copy.toPath().normalize().startsWith(destination.toPath())) {
+                            throw new GradleException("Invalid notice path in ${archive.name}: ${entry.name}")
+                        }
+                        copy.parentFile.mkdirs()
+                        copy.withOutputStream { output ->
+                            zip.getInputStream(entry).withCloseable { input -> output << input }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static boolean isNotice(String path) {
+        String name = path.tokenize('/').last().toUpperCase(Locale.ROOT)
+        name ==~ /(?:LICEN[CS]E|NOTICE|COPYING|COPYRIGHT|THIRD[-_ ]PARTY)(?:[._ -].*)?/
+    }
+}
