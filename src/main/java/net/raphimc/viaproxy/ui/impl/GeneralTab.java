@@ -30,7 +30,6 @@ import net.raphimc.viaproxy.saves.impl.accounts.BedrockAccount;
 import net.raphimc.viaproxy.ui.I18n;
 import net.raphimc.viaproxy.ui.UITab;
 import net.raphimc.viaproxy.ui.ViaProxyWindow;
-import net.raphimc.viaproxy.ui.elements.LinkLabel;
 import net.raphimc.viaproxy.ui.events.UICloseEvent;
 import net.raphimc.viaproxy.util.AddressUtil;
 import net.raphimc.viaproxy.util.Proxy;
@@ -78,15 +77,12 @@ public class GeneralTab extends UITab {
         JPanel header = new JPanel();
         header.setLayout(new GridBagLayout());
 
-        LinkLabel discord = new LinkLabel("Discord", "https://discord.gg/viaversion");
-        GBC.create(header).grid(0, 0).width(0).insets(BORDER_PADDING, BORDER_PADDING, 0, 0).anchor(GBC.NORTHWEST).add(discord);
-
         JLabel title = new JLabel(ViaProxy.DISPLAY_NAME);
         title.setFont(title.getFont().deriveFont(30F));
-        GBC.create(header).grid(1, 0).weightx(1).width(0).insets(BORDER_PADDING, 0, 0, 0).anchor(GBC.CENTER).add(title);
+        GBC.create(header).grid(0, 0).weightx(1).width(0).insets(BORDER_PADDING, 0, 0, 0).anchor(GBC.CENTER).add(title);
 
         JLabel copyright = new JLabel("© RK_01 & Lenni0451");
-        GBC.create(header).grid(2, 0).width(0).insets(BORDER_PADDING, 0, 0, BORDER_PADDING).anchor(GBC.NORTHEAST).add(copyright);
+        GBC.create(header).grid(1, 0).width(0).insets(BORDER_PADDING, 0, 0, BORDER_PADDING).anchor(GBC.NORTHEAST).add(copyright);
 
         parent.add(header, BorderLayout.NORTH);
     }
