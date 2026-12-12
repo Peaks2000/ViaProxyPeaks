@@ -14,6 +14,7 @@
 package net.raphimc.viaproxy.util.bedrock;
 
 import net.raphimc.viaproxy.util.logging.Logger;
+import net.raphimc.viabedrock.netty.nethernet.LanConnectResponse;
 import org.cloudburstmc.netty.channel.nethernet.NetherNetConstants;
 import org.cloudburstmc.netty.channel.nethernet.signaling.IceServerInfo;
 import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetClientSignaling;
@@ -31,6 +32,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetSignaling;
 
 /**
@@ -61,6 +63,7 @@ public final class LanSignaling implements NetherNetClientSignaling {
                 try {
                     if (target.equals(this.discovery.sender())) {
                         this.remoteId = id;
+                        this.discovery.setSignalPeer(target, id);
                         connected.complete(Collections.emptyList());
                     }
                 } finally {
@@ -81,8 +84,12 @@ public final class LanSignaling implements NetherNetClientSignaling {
 
     @Override
     public void setSignalHandler(final String connectionId, final NetherNetSignaling.SignalHandler handler) {
+        final AtomicBoolean answerReceived = new AtomicBoolean();
         this.discovery.registerSignalHandler(connectionId, signal -> {
             if (!java.util.Objects.equals(this.remote, this.discovery.sender())) return;
+            if (signal != null && signal.startsWith(CONNECT_RESPONSE) && !answerReceived.compareAndSet(false, true)) {
+                return;
+            }
             final String sanitized = sanitizeSignal(signal);
             if (sanitized != null) {
                 handler.onSignal(sanitized);
@@ -117,11 +124,18 @@ public final class LanSignaling implements NetherNetClientSignaling {
 
     static final class Discovery extends NetherNetDiscovery {
         private static final int DISCOVERY_HEADER_LENGTH = Short.BYTES + 2 * Long.BYTES;
+        private final long localId;
         private final ThreadLocal<InetSocketAddress> sender = new ThreadLocal<>();
         private volatile EventLoopGroup eventLoops;
+        private volatile SignalPeer signalPeer;
 
         Discovery(final long id) {
             super(id);
+            this.localId = id;
+        }
+
+        void setSignalPeer(final InetSocketAddress address, final long id) {
+            this.signalPeer = new SignalPeer(address, id);
         }
 
         InetSocketAddress sender() {
@@ -157,13 +171,26 @@ public final class LanSignaling implements NetherNetClientSignaling {
             }
         }
 
-        private static DatagramPacket repair(final DatagramPacket packet) {
+        private DatagramPacket repair(final DatagramPacket packet) {
             ByteBuf decoded = null;
             final ByteBuf encrypted = packet.content().retainedDuplicate();
             try {
                 decoded = NetherNetConstants.decryptDiscoveryPacket(encrypted);
-                if (decoded == null || decoded.readableBytes() < DISCOVERY_HEADER_LENGTH
-                        || decoded.getUnsignedShortLE(decoded.readerIndex()) != NetherNetConstants.ID_DISCOVERY_MESSAGE
+                if (decoded == null || decoded.readableBytes() < DISCOVERY_HEADER_LENGTH) {
+                    return packet;
+                }
+                final SignalPeer peer = this.signalPeer;
+                final LanConnectResponse response = peer != null && peer.address().equals(packet.sender())
+                        ? LanConnectResponse.read(decoded, this.localId) : null;
+                if (response != null && response.senderId() == peer.id()) {
+                    final ByteBuf message = response.toDiscoveryMessage(decoded, this.localId);
+                    try {
+                        return packet.replace(Unpooled.wrappedBuffer(NetherNetConstants.encryptDiscoveryPacket(message)));
+                    } finally {
+                        message.release();
+                    }
+                }
+                if (decoded.getUnsignedShortLE(decoded.readerIndex()) != NetherNetConstants.ID_DISCOVERY_MESSAGE
                         || NetherNetDiscoveryPacketFixer.repairTruncatedConnectResponseLength(
                                 decoded.slice(decoded.readerIndex() + DISCOVERY_HEADER_LENGTH,
                                         decoded.readableBytes() - DISCOVERY_HEADER_LENGTH)) == 0) {
@@ -178,6 +205,9 @@ public final class LanSignaling implements NetherNetClientSignaling {
                 }
                 encrypted.release();
             }
+        }
+
+        private record SignalPeer(InetSocketAddress address, long id) {
         }
     }
 
