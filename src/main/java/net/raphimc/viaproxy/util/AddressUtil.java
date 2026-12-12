@@ -26,6 +26,7 @@ import net.raphimc.netminecraft.util.MinecraftServerAddress;
 import net.raphimc.viabedrock.api.BedrockProtocolVersion;
 import net.raphimc.vialegacy.api.LegacyProtocolVersion;
 import net.raphimc.viaproxy.util.address.NetherNetLanAddress;
+import net.raphimc.viaproxy.util.address.BedrockHttpAddress;
 import net.raphimc.viaproxy.util.address.BedrockRakNetAddress;
 import net.raphimc.viaproxy.util.address.NetherNetXboxAddress;
 import net.raphimc.viaproxy.util.address.NetherNetXboxJsonRpcAddress;
@@ -41,6 +42,13 @@ public class AddressUtil {
         } else if (serverAddress.startsWith("raknet://")) {
             final HostAndPort target = HostAndPort.fromString(serverAddress.substring("raknet://".length()));
             return new BedrockRakNetAddress(target.getHost(), target.getPortOrDefault(ServerAddress.DEFAULT_BEDROCK_PORT), null);
+        } else if (serverAddress.startsWith("http://") || serverAddress.startsWith("https://")) {
+            final HostAndPort target = HostAndPort.fromString(serverAddress.substring(serverAddress.indexOf("://") + 3));
+            if (target.getHost().isBlank()) {
+                throw new IllegalArgumentException("Server address cannot be blank");
+            }
+            return new BedrockHttpAddress(target.getHost(), target.getPortOrDefault(ServerAddress.DEFAULT_BEDROCK_PORT),
+                    serverAddress.startsWith("https://"));
         } else if (serverAddress.startsWith("nethernet-lan://")) { // NetherNet LAN Address
             final HostAndPort hostAndPort = HostAndPort.fromString(serverAddress.substring(serverAddress.indexOf("://") + 3));
             if (hostAndPort.getHost().isBlank()) {
@@ -77,6 +85,8 @@ public class AddressUtil {
             return "unix://" + domainSocketAddress.path();
         } else if (address instanceof BedrockRakNetAddress rakNetAddress) {
             return "raknet://" + HostAndPort.fromParts(rakNetAddress.getHostString(), rakNetAddress.getPort());
+        } else if (address instanceof BedrockHttpAddress httpAddress) {
+            return (httpAddress.secure() ? "https://" : "http://") + HostAndPort.fromParts(httpAddress.getHostString(), httpAddress.getPort());
         } else if (address instanceof NetherNetLanAddress netherNetAddress) {
             return "nethernet-lan://" + HostAndPort.fromParts(netherNetAddress.getHostString(), netherNetAddress.getPort());
         } else if (address instanceof NetherNetXboxAddress netherNetAddress) {

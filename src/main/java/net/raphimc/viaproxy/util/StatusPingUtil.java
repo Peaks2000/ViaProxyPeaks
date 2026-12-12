@@ -20,10 +20,12 @@ package net.raphimc.viaproxy.util;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import net.lenni0451.mcping.MCPing;
 import net.lenni0451.mcping.pings.sockets.impl.factories.SocketChannelSocketFactory;
+import net.lenni0451.mcping.pings.impl.BedrockNethernetPing;
 import net.lenni0451.mcping.responses.BedrockNethernetPingResponse;
 import net.lenni0451.mcping.responses.IPingResponse;
 import net.lenni0451.mcping.responses.MCPingResponse;
 import net.raphimc.viaproxy.ViaProxy;
+import net.raphimc.viaproxy.util.address.BedrockHttpAddress;
 
 import java.net.SocketAddress;
 import java.util.concurrent.CompletableFuture;
@@ -60,8 +62,11 @@ public class StatusPingUtil {
     }
 
     public static CompletableFuture<BedrockNethernetPingResponse> pingBedrockNetherNetHttp(final SocketAddress serverAddress) {
+        final var mode = serverAddress instanceof BedrockHttpAddress httpAddress
+                ? (httpAddress.secure() ? BedrockNethernetPing.Mode.HTTPS : BedrockNethernetPing.Mode.HTTP)
+                : BedrockNethernetPing.Mode.AUTO;
         return MCPing
-                .pingBedrockNethernet()
+                .pingBedrockNethernet(mode)
                 .address(AddressUtil.toJ16UnixSocketAddress(serverAddress))
                 .noResolve()
                 .timeout(ViaProxy.getConfig().getBackend().getConnectTimeout() / 2, ViaProxy.getConfig().getBackend().getConnectTimeout() / 2)

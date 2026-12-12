@@ -24,6 +24,7 @@ import io.netty.channel.ChannelOption;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
 import net.raphimc.viabedrock.protocol.storage.AuthData;
+import net.raphimc.viaproxy.util.address.BedrockHttpAddress;
 import net.raphimc.viaproxy.util.address.BedrockRakNetAddress;
 import net.raphimc.viaproxy.util.bedrock.LanIdentity;
 import net.raphimc.viaproxy.util.bedrock.LanSignaling;
@@ -45,6 +46,7 @@ import org.cloudburstmc.netty.channel.nethernet.signaling.*;
 import org.cloudburstmc.netty.util.nethernet.OperatorIdentity;
 
 import java.net.SocketAddress;
+import java.net.InetSocketAddress;
 
 public class BedrockProxyConnection extends ProxyConnection {
 
@@ -88,6 +90,9 @@ public class BedrockProxyConnection extends ProxyConnection {
                 this.kickClient("§cThe configured target server requires Xbox signaling, but no Minecraft: Bedrock Edition account is selected.");
                 return;
             }
+        } else if (serverAddress instanceof BedrockHttpAddress httpAddress) {
+            final var scheme = httpAddress.secure() ? HttpSignalingSettings.Scheme.HTTPS : HttpSignalingSettings.Scheme.HTTP;
+            netherNetSignaling = new NetherNetHTTPClientSignaling(HttpSignalingSettings.DEFAULT.withScheme(scheme));
         } else {
             netherNetSignaling = new NetherNetHTTPClientSignaling();
         }
@@ -100,6 +105,9 @@ public class BedrockProxyConnection extends ProxyConnection {
             final BedrockAuthManager authManager = bedrockAccount.getAuthManager();
             final MinecraftMultiplayerToken multiplayerToken = authManager.getMinecraftMultiplayerToken().getUpToDateUnchecked();
             identity = OperatorIdentity.fromToken(authManager.getSessionKeyPair(), multiplayerToken.getToken(), "https://authorization.franchise.minecraft-services.net/");
+        } else if (serverAddress instanceof InetSocketAddress) {
+            this.lanAuth = LanIdentity.create(null);
+            identity = OperatorIdentity.fromToken(this.lanAuth.getSessionKeyPair(), this.lanAuth.getMultiplayerToken(), "self");
         } else {
             identity = null;
         }
