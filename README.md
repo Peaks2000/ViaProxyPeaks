@@ -1,6 +1,6 @@
 # ViaProxyPeaks
 
-ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.2.0](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.2.0), including its Bedrock packet translation, mappings, and movement and mounting fixes.
+ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.2.1 Beta 1](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.2.1-beta.1), including its Bedrock packet translation, mappings, and movement and mounting fixes.
 
 The proxy retains ViaProxy's transport, account, and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. The other Via libraries use ViaProxy's upstream dependencies.
 
@@ -17,16 +17,16 @@ Using it is very simple, just run the jar file, and it will start a user interfa
 For a full user guide go to the [Usage for Players](#usage-for-players-gui) section or the [Usage for Server Owners](#usage-for-server-owners-config) section.
 
 ## Supported Server versions
-- Release (1.0.0 - 26.3)
+- Release (1.0.0 - 26.4)
 - Beta (b1.0 - b1.8.1)
 - Alpha (a1.0.15 - a1.2.6)
 - Classic (c0.0.15 - c0.30 including [CPE](https://wiki.vg/Classic_Protocol_Extension))
 - April Fools (3D Shareware, 20w14infinite, 25w14craftmine)
 - Combat Snapshots (Combat Test 8c)
-- Bedrock Edition 26.60–26.63 (experimental, [Many features are missing](https://github.com/RaphiMC/ViaBedrock#features))
+- Bedrock Edition 26.70 (experimental, [Many features are missing](https://github.com/RaphiMC/ViaBedrock#features))
 
 ## Supported Client versions
-- Release (1.7.2 - 26.3)
+- Release (1.7.2 - 26.4)
 - April Fools (3D Shareware, 25w14craftmine)
 - Bedrock Edition (Requires the [Geyser plugin](https://geysermc.org/download))
 - Beta 1.7.3 (Requires the [Beta2Release plugin](https://github.com/ViaVersionAddons/ViaProxyBeta2Release))
