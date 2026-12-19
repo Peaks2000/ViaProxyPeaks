@@ -26,6 +26,7 @@ import com.viaversion.viaversion.protocols.v26_3to26_4.provider.ConnectionOption
 import com.viaversion.viaversion.protocols.v26_3to26_4.provider.KeyExchangeProvider;
 import com.viaversion.viaversion.protocols.v26_3to26_4.provider.LegacyKeyExchangeProvider;
 import net.raphimc.viabedrock.protocol.provider.NettyPipelineProvider;
+import net.raphimc.viabedrock.protocol.provider.SkinProvider;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicCustomCommandProvider;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicMpPassProvider;
 import net.raphimc.vialegacy.protocol.classic.c0_28_30toa1_0_15.provider.ClassicWorldHeightProvider;
@@ -60,6 +61,7 @@ public class ViaProxyPlatformLoader implements ViaPlatformLoader {
 
         // ViaBedrock
         Via.getManager().getProviders().use(NettyPipelineProvider.class, new ViaProxyNettyPipelineProvider());
+        Via.getManager().getProviders().use(SkinProvider.class, new ViaProxySkinProvider());
 
         // ViaProxy plugins
         ViaProxy.EVENT_MANAGER.call(new ViaLoadingEvent());

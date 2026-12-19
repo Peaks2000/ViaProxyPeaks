@@ -4,6 +4,12 @@ ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](ht
 
 The proxy retains ViaProxy's transport, account, and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. The other Via libraries use ViaProxy's upstream dependencies.
 
+### Bedrock skins
+
+To see other players’ Bedrock skins through the proxy, install ViaFabricPlusPeaks 6.10.5 or newer on the Java 26.4.1 client. Join the proxy with **Java 26.4.1** selected and set the proxy target to **Bedrock**. The client keeps its own Java skin. Other players can change skins during play.
+
+ViaProxyPeaks forwards skin data to Java 26.4.1 clients without requiring them to announce their mods. Vanilla clients ignore these messages and show default skins. If nobody uses the client mod, set `proxy.forward-bedrock-skins` to `false` in `viaproxy.yml` to save bandwidth. No skin upload service is used.
+
 Build with JDK 25:
 
 ```sh

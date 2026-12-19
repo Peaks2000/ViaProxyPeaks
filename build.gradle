@@ -59,6 +59,9 @@ repositories {
 }
 
 dependencies {
+    testImplementation "org.junit.jupiter:junit-jupiter:5.12.2"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.12.2"
+
     includeInJar "com.viaversion:viaversion-common:5.13.2"
     includeInJar "com.viaversion:viabackwards-common:5.13.2"
     includeInJar "com.viaversion:viarewind-common:4.2.1"
@@ -119,6 +122,10 @@ dependencies {
 
     includeInJarJ8(compileOnly("xyz.wagyourtail.jvmdowngrader:jvmdowngrader:2.0.1"))
     includeInJarJ8 "xyz.wagyourtail.jvmdowngrader:jvmdowngrader-java-api:2.0.1:downgraded-8"
+}
+
+test {
+    useJUnitPlatform()
 }
 
 application {

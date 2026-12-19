@@ -296,6 +296,11 @@ public class ViaProxyConfig {
         @Description("Allow <= 1.6.4 clients to connect through ViaProxy to the backend server. (No protocol translation or packet handling)")
         private boolean allowLegacyClientPassthrough = false;
 
+        @Option("forward-bedrock-skins")
+        @CLIName(value = "forward-bedrock-skins", omitSection = true)
+        @Description("Send Bedrock player skins to Java 26.4.1 clients. Displaying them requires ViaFabricPlusPeaks 6.10.5 or newer.")
+        private boolean forwardBedrockSkins = true;
+
         @Option("chat-signing")
         @CLIName(value = "chat-signing", omitSection = true)
         @Description("Enables sending signed chat messages on >= 1.19 servers.")
@@ -376,6 +381,10 @@ public class ViaProxyConfig {
         public void setAllowLegacyClientPassthrough(final boolean allowLegacyClientPassthrough) {
             this.allowLegacyClientPassthrough = allowLegacyClientPassthrough;
             ViaProxyConfig.this.save();
+        }
+
+        public boolean shouldForwardBedrockSkins() {
+            return this.forwardBedrockSkins;
         }
 
         public boolean useChatSigning() {
