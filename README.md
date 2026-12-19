@@ -1,6 +1,6 @@
 # ViaProxyPeaks
 
-ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.10.2](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.10.2), including its Bedrock packet translation, mappings, and movement and mounting fixes.
+ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.10.4](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.10.4), including its Bedrock packet translation, mappings, and movement and mounting fixes.
 
 The proxy retains ViaProxy's transport, account, and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. The other Via libraries use ViaProxy's upstream dependencies.
 
@@ -23,7 +23,7 @@ For a full user guide go to the [Usage for Players](#usage-for-players-gui) sect
 - Classic (c0.0.15 - c0.30 including [CPE](https://wiki.vg/Classic_Protocol_Extension))
 - April Fools (3D Shareware, 20w14infinite, 25w14craftmine)
 - Combat Snapshots (Combat Test 8c)
-- Bedrock Edition 26.70 (experimental, [Many features are missing](https://github.com/RaphiMC/ViaBedrock#features))
+- Bedrock Edition 26.70
 
 ## Supported Client versions
 - Release (1.7.2 - 26.4.1)
