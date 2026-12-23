@@ -1,6 +1,6 @@
 # ViaProxyPeaks
 
-ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.12.12](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.12.12), including its Bedrock packet translation, mappings, and movement and mounting fixes.
+ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.12.13](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.12.13), including its Bedrock packet translation, mappings, and movement and mounting fixes.
 
 The proxy retains ViaProxy's transport, account, and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. It also builds [ViaLegacyPeaks](https://github.com/Peaks2000/ViaLegacyPeaks) from a pinned source revision for servers up to 1.7.10. The other Via libraries use ViaProxy's upstream dependencies.
 
