@@ -1,3 +1,6 @@
 [submodule "vendor/ViaBedrockPeaks"]
 	path = vendor/ViaBedrockPeaks
 	url = https://github.com/Peaks2000/ViaBedrockPeaks.git
+[submodule "vendor/ViaLegacyPeaks"]
+	path = vendor/ViaLegacyPeaks
+	url = https://github.com/Peaks2000/ViaLegacyPeaks.git

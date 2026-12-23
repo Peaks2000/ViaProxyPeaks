@@ -11,13 +11,16 @@ plugins {
 
 rootProject.name = "ViaProxyPeaks"
 
-def viaBedrockPeaks = file("vendor/ViaBedrockPeaks")
-if (!new File(viaBedrockPeaks, "settings.gradle").isFile()) {
-    throw new GradleException("Initialize ViaBedrockPeaks with git submodule update --init.")
-}
+// The translators are built from the revisions pinned by the submodules.
+["ViaBedrock", "ViaLegacy"].each { translator ->
+    def source = file("vendor/${translator}Peaks")
+    if (!new File(source, "settings.gradle").isFile()) {
+        throw new GradleException("Initialize ${translator}Peaks with git submodule update --init.")
+    }
 
-includeBuild(viaBedrockPeaks) {
-    dependencySubstitution {
-        substitute module("net.raphimc:ViaBedrock") using project(":")
+    includeBuild(source) {
+        dependencySubstitution {
+            substitute module("net.raphimc:${translator}") using project(":")
+        }
     }
 }
