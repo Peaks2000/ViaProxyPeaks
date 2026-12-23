@@ -1,6 +1,6 @@
 # ViaProxyPeaks
 
-ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.12.11](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.12.11), including its Bedrock packet translation, mappings, and movement and mounting fixes.
+ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.12.12](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.12.12), including its Bedrock packet translation, mappings, and movement and mounting fixes.
 
 The proxy retains ViaProxy's transport, account, and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. It also builds [ViaLegacyPeaks](https://github.com/Peaks2000/ViaLegacyPeaks) from a pinned source revision for servers up to 1.7.10. The other Via libraries use ViaProxy's upstream dependencies.
 
@@ -25,7 +25,7 @@ For a full user guide go to the [Usage for Players](#usage-for-players-gui) sect
 ## Supported Server versions
 - Release (1.0.0 - 26.4.1)
 - Beta (b1.0 - b1.8.1)
-- Alpha (a1.0.15 - a1.2.6)
+- Alpha (a1.0.13 - a1.2.6)
 - Classic (c0.0.15 - c0.30 including [CPE](https://wiki.vg/Classic_Protocol_Extension))
 - April Fools (3D Shareware, 20w14infinite, 25w14craftmine)
 - Combat Snapshots (Combat Test 8c)
