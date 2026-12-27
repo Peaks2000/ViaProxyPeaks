@@ -1,0 +1,9 @@
+ViaBedrockPeaks uses CubeConverter 2.1.4 (vv-json and molang).
+https://github.com/AlexProgrammerDE/CubeConverter/tree/8a2b62aa59dc640d8027697008d309619c7a99c5
+
+The GNU General Public License v3 is included in LICENSE_ViaProxyPeaks.
+The MoLang module supplies META-INF/licenses/mochafloats.txt and
+META-INF/licenses/bedrock-sine-table.txt.
+
+JOML 1.10.9 is included under the MIT license in META-INF/licenses/joml.txt.
+https://github.com/JOML-CI/JOML/tree/faf9eef2511242122beb6055fe3da92daed214c5
