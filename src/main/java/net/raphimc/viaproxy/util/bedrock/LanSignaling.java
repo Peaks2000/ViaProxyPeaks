@@ -15,10 +15,9 @@ package net.raphimc.viaproxy.util.bedrock;
 
 import net.raphimc.viaproxy.util.logging.Logger;
 import net.raphimc.viabedrock.netty.nethernet.LanConnectResponse;
-import org.cloudburstmc.netty.channel.nethernet.NetherNetConstants;
-import org.cloudburstmc.netty.channel.nethernet.signaling.IceServerInfo;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetClientSignaling;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetDiscovery;
+import dev.kastle.netty.channel.nethernet.NetherNetConstants;
+import dev.kastle.netty.channel.nethernet.signaling.NetherNetClientSignaling;
+import dev.kastle.netty.channel.nethernet.signaling.NetherNetDiscovery;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
@@ -33,7 +32,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetSignaling;
+import dev.kastle.netty.channel.nethernet.signaling.NetherNetSignaling;
 
 /**
  * Makes LAN signaling tolerant of incomplete ICE candidates emitted by some
@@ -83,7 +82,7 @@ public final class LanSignaling implements NetherNetClientSignaling {
     }
 
     @Override
-    public void setSignalHandler(final String connectionId, final NetherNetSignaling.SignalHandler handler) {
+    public void setSignalHandler(final long connectionId, final NetherNetSignaling.SignalHandler handler) {
         final AtomicBoolean answerReceived = new AtomicBoolean();
         this.discovery.registerSignalHandler(connectionId, signal -> {
             if (!java.util.Objects.equals(this.remote, this.discovery.sender())) return;
@@ -98,23 +97,18 @@ public final class LanSignaling implements NetherNetClientSignaling {
     }
 
     @Override
-    public void removeSignalHandler(final String connectionId) {
+    public void removeSignalHandler(final long connectionId) {
         this.discovery.unregisterSignalHandler(connectionId);
     }
 
     @Override
-    public void setFailureHandler(final FailureHandler handler) {
+    public void setNotFoundHandler(final NotFoundHandler handler) {
         // The NetherNet channel enforces the connection timeout.
     }
 
     @Override
     public String getLocalNetworkId() {
         return Long.toUnsignedString(this.localId);
-    }
-
-    @Override
-    public boolean isActive() {
-        return this.discovery.isActive();
     }
 
     @Override

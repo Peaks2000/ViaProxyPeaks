@@ -1,6 +1,6 @@
 package net.raphimc.viaproxy.util.bedrock;
 
-import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetXboxRpcSignaling;
+import dev.kastle.netty.channel.nethernet.signaling.NetherNetXboxRpcSignaling;
 
 public final class FriendRpcSignaling extends NetherNetXboxRpcSignaling {
 

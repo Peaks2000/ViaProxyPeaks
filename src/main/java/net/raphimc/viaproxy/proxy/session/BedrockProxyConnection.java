@@ -24,8 +24,8 @@ import io.netty.channel.ChannelOption;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import net.raphimc.viabedrock.protocol.data.ProtocolConstants;
 import net.raphimc.viabedrock.protocol.storage.AuthData;
-import net.raphimc.viaproxy.util.address.BedrockHttpAddress;
 import net.raphimc.viaproxy.util.address.BedrockRakNetAddress;
+import net.raphimc.viaproxy.util.address.BedrockWorldAddress;
 import net.raphimc.viaproxy.util.bedrock.LanIdentity;
 import net.raphimc.viaproxy.util.bedrock.LanSignaling;
 import net.raphimc.viaproxy.util.bedrock.FriendRpcSignaling;
@@ -40,17 +40,20 @@ import net.raphimc.viaproxy.saves.impl.accounts.BedrockAccount;
 import net.raphimc.viaproxy.util.address.NetherNetLanAddress;
 import net.raphimc.viaproxy.util.address.NetherNetXboxAddress;
 import net.raphimc.viaproxy.util.address.NetherNetXboxJsonRpcAddress;
-import org.cloudburstmc.netty.channel.nethernet.NetherNetChannelFactory;
-import org.cloudburstmc.netty.channel.nethernet.config.NetherChannelOption;
-import org.cloudburstmc.netty.channel.nethernet.signaling.*;
-import org.cloudburstmc.netty.util.nethernet.OperatorIdentity;
+import dev.kastle.netty.channel.nethernet.NetherNetChannelFactory;
+import dev.kastle.netty.channel.nethernet.config.NetherChannelOption;
+import dev.kastle.netty.channel.nethernet.signaling.*;
+import net.raphimc.viaproxy.util.bedrock.BedrockNetherNetIdentity;
+import net.raphimc.viaproxy.util.bedrock.BedrockNetherNetIdentitySignaling;
+import net.raphimc.viaproxy.util.bedrock.BedrockHttpSignaling;
+import net.raphimc.viaproxy.util.bedrock.WebRtcNativeLibrary;
 
 import java.net.SocketAddress;
 import java.net.InetSocketAddress;
 
 public class BedrockProxyConnection extends ProxyConnection {
 
-    private AuthData lanAuth;
+    private AuthData netherNetAuth;
 
     public BedrockProxyConnection(final ChannelInitializer<Channel> channelInitializer, final Channel c2p) {
         super(channelInitializer, c2p);
@@ -90,37 +93,47 @@ public class BedrockProxyConnection extends ProxyConnection {
                 this.kickClient("§cThe configured target server requires Xbox signaling, but no Minecraft: Bedrock Edition account is selected.");
                 return;
             }
-        } else if (serverAddress instanceof BedrockHttpAddress httpAddress) {
-            final var scheme = httpAddress.secure() ? HttpSignalingSettings.Scheme.HTTPS : HttpSignalingSettings.Scheme.HTTP;
-            netherNetSignaling = new NetherNetHTTPClientSignaling(HttpSignalingSettings.DEFAULT.withScheme(scheme));
         } else {
-            netherNetSignaling = new NetherNetHTTPClientSignaling();
+            netherNetSignaling = null;
         }
 
-        final OperatorIdentity identity;
+        final BedrockNetherNetIdentity identity;
         if (serverAddress instanceof NetherNetLanAddress lan) {
-            this.lanAuth = LanIdentity.create(lan.nonce());
-            identity = OperatorIdentity.fromToken(this.lanAuth.getSessionKeyPair(), this.lanAuth.getMultiplayerToken(), "self");
+            identity = BedrockNetherNetIdentity.selfSigned(LanIdentity.create(lan.nonce()));
         } else if (this.getUserOptions().account() instanceof BedrockAccount bedrockAccount) {
             final BedrockAuthManager authManager = bedrockAccount.getAuthManager();
             final MinecraftMultiplayerToken multiplayerToken = authManager.getMinecraftMultiplayerToken().getUpToDateUnchecked();
-            identity = OperatorIdentity.fromToken(authManager.getSessionKeyPair(), multiplayerToken.getToken(), "https://authorization.franchise.minecraft-services.net/");
+            identity = BedrockNetherNetIdentity.createAuthenticated(multiplayerToken, authManager.getSessionKeyPair(), authManager.getDeviceId());
         } else if (serverAddress instanceof InetSocketAddress) {
-            this.lanAuth = LanIdentity.create(null);
-            identity = OperatorIdentity.fromToken(this.lanAuth.getSessionKeyPair(), this.lanAuth.getMultiplayerToken(), "self");
+            identity = BedrockNetherNetIdentity.selfSigned(LanIdentity.create(null));
         } else {
-            identity = null;
+            throw new IllegalArgumentException("Missing Bedrock identity");
         }
 
-        bootstrap.channelFactory(NetherNetChannelFactory.client(netherNetSignaling))
-                .option(NetherChannelOption.NETHER_CLIENT_HANDSHAKE_TIMEOUT_MS, timeout)
-                .option(NetherChannelOption.NETHER_CLIENT_MAX_HANDSHAKE_ATTEMPTS, 1)
-                .option(NetherChannelOption.NETHER_CLIENT_IDENTITY, identity);
+        // Keep the same credentials through signaling and login even if the account refreshes.
+        this.netherNetAuth = identity.authData();
+        if (serverAddress instanceof BedrockWorldAddress target) {
+            this.netherNetAuth.setClientHostedNonce(target.nonce());
+        }
+        if (netherNetSignaling == null) {
+            final BedrockHttpSignaling http = new BedrockHttpSignaling((InetSocketAddress) serverAddress, identity);
+            bootstrap.channelFactory(http::newChannel);
+        } else {
+            final var signaling = new BedrockNetherNetIdentitySignaling(netherNetSignaling, identity);
+            final var factory = NetherNetChannelFactory.client(WebRtcNativeLibrary.factory(), signaling);
+            bootstrap.channelFactory(() -> {
+                final var channel = factory.newChannel();
+                channel.config().getOption(NetherChannelOption.NETHER_PORT_ALLOCATOR_CONFIG).setDisableCostlyNetworks(false);
+                return channel;
+            });
+        }
+        bootstrap.option(NetherChannelOption.NETHER_CLIENT_HANDSHAKE_TIMEOUT_MS, timeout)
+                .option(NetherChannelOption.NETHER_CLIENT_MAX_HANDSHAKE_ATTEMPTS, 0);
         this.channelFuture = bootstrap.register().syncUninterruptibly();
     }
 
     public AuthData getLanAuth() {
-        return this.lanAuth;
+        return this.netherNetAuth;
     }
 
 }

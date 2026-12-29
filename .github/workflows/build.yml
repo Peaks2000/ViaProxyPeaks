@@ -24,8 +24,16 @@ jobs:
           "$JAVA_HOME_25_X64/bin/javac" -version | grep -E '^javac 25([.]|$)'
           echo "JAVA_HOME=$JAVA_HOME_25_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_25_X64/bin" >> "$GITHUB_PATH"
+      - name: Verify WebRTC provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/verify-webrtc.py --attest
       - name: "Build with Gradle"
         run: "./gradlew build --stacktrace"
+      - name: Verify packaged WebRTC payload
+        run: |
+          version=$(sed -n 's/^maven_version=//p' gradle.properties)
+          python3 .github/scripts/verify-webrtc.py --mod "build/libs/ViaProxyPeaks-$version.jar"
       - name: "Upload artifacts to GitHub"
         uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" # v7.0.2
         with:

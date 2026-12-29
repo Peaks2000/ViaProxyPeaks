@@ -1,8 +1,10 @@
 # ViaProxyPeaks
 
-ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.12.13](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.12.13), including its Bedrock packet translation, mappings, and movement and mounting fixes.
+ViaProxyPeaks is a standalone Minecraft protocol proxy forked from [ViaProxy](https://github.com/ViaVersion/ViaProxy). It builds [ViaBedrockPeaks](https://github.com/Peaks2000/ViaBedrockPeaks) from the pinned source revision used by [ViaFabricPlusPeaks 6.12.19](https://github.com/Peaks2000/ViaFabricPlusPeaks/releases/tag/6.12.19), including its Bedrock packet translation, mappings, and movement and mounting fixes.
 
-The proxy retains ViaProxy's transport, account, and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. It also builds [ViaLegacyPeaks](https://github.com/Peaks2000/ViaLegacyPeaks) from a pinned source revision for servers up to 1.7.10. The other Via libraries use ViaProxy's upstream dependencies.
+The proxy uses the signed WebRTC M159 build for NetherNet on Windows and Linux (x86-64 and ARM64) and macOS (ARM64). The build verifies the [signed inputs](vendor/maven) and checks the packaged classes and native libraries against them. Use https:// for authenticated servers that support it. Automatic HTTP fallback is limited to self-signed LAN connections.
+
+The proxy retains ViaProxy’s account and user interface integrations. Fabric client mixins and the Fabric LAN and friends menu require ViaFabricPlusPeaks in Minecraft. It also builds [ViaLegacyPeaks](https://github.com/Peaks2000/ViaLegacyPeaks) from a pinned source revision for servers up to 1.7.10. The other Via libraries use ViaProxy's upstream dependencies.
 
 ### Bedrock skins
 
