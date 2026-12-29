@@ -26,6 +26,7 @@ import net.raphimc.netminecraft.packet.Packet;
 import net.raphimc.viaproxy.ViaProxy;
 import net.raphimc.viaproxy.proxy.packethandler.PacketHandler;
 import net.raphimc.viaproxy.proxy.session.ProxyConnection;
+import net.raphimc.viaproxy.proxy.session.BedrockProxyConnection;
 import net.raphimc.viaproxy.proxy.util.ExceptionUtil;
 import net.raphimc.viaproxy.util.logging.Logger;
 
@@ -45,6 +46,7 @@ public class Proxy2ServerHandler extends SimpleChannelInboundHandler<Packet> {
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         super.channelInactive(ctx);
+        if (this.proxyConnection instanceof BedrockProxyConnection bedrock && bedrock.isRetrying()) return;
 
         if (ViaProxy.getConfig().getFrontend().shouldLogClientStatusRequests() || this.proxyConnection.getP2sConnectionState() != ConnectionState.STATUS) {
             Logger.u_info("disconnect", this.proxyConnection, "Connection closed");

@@ -11,6 +11,11 @@ public final class BedrockRakNetAddress extends InetSocketAddress implements Bed
         this.nonce = nonce;
     }
 
+    public BedrockRakNetAddress(final InetSocketAddress resolved) {
+        super(java.util.Objects.requireNonNull(resolved.getAddress()), resolved.getPort());
+        this.nonce = null;
+    }
+
     @Override
     public String nonce() {
         return this.nonce;
