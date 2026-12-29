@@ -13,6 +13,10 @@ configurations {
 }
 
 repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri("vendor/maven") } }
+        filter { includeGroup "dev.kastle.webrtc" }
+    }
     maven {
         name = "ViaVersion"
         url = "https://repo.viaversion.com"
@@ -112,12 +116,15 @@ dependencies {
     includeInJar("org.cloudburstmc.netty:netty-transport-raknet:2.0.0.CR4-20260921.144528-1") {
         exclude group: "io.netty"
     }
-    includeInJar("org.cloudburstmc.netty:netty-transport-nethernet:2.0.0.CR4-20261001.235918-13") {
+    includeInJar("dev.kastle.netty:netty-transport-nethernet:1.7.3") {
         exclude group: "io.netty"
-        exclude group: "org.bouncycastle"
-        exclude group: "dev.opencollab:libdatachannel-java"
+        exclude group: "dev.kastle.webrtc"
+        exclude group: "com.google.code.gson", module: "gson"
     }
-    includeInJar "dev.opencollab:libdatachannel-java-arch-detect:0.24.6.0-20260930.214316-2"
+    includeInJar "dev.kastle.webrtc:webrtc-java-peaks:1.0.4-m159"
+    ["linux-x86_64", "linux-aarch64", "macos-aarch64", "windows-x86_64", "windows-aarch64"].each { platform ->
+        includeInJar "dev.kastle.webrtc:webrtc-java-peaks:1.0.4-m159:${platform}"
+    }
     includeInJar "gs.mclo:api:6.2.1"
     includeInJar "net.lenni0451.optconfig:cli:2.0.1-20261211.193424-2"
 
@@ -134,6 +141,10 @@ application {
 }
 
 jar {
+    from("vendor/maven") {
+        include "webrtc.lock.json", "webrtc.sigstore.json", "licenses/**"
+        into "META-INF"
+    }
     manifest {
         attributes(
                 "Launcher-Agent-Class": "net.raphimc.viaproxy.ViaProxy"

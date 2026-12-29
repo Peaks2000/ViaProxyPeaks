@@ -17,7 +17,7 @@
  */
 package net.raphimc.viaproxy.util.address;
 
-public class NetherNetXboxJsonRpcAddress extends org.cloudburstmc.netty.channel.nethernet.config.NetherNetAddress implements NetherNetAddress, BedrockWorldAddress {
+public class NetherNetXboxJsonRpcAddress extends dev.kastle.netty.channel.nethernet.config.NetherNetAddress implements NetherNetAddress, BedrockWorldAddress {
 
     private final String nonce;
     private final String signalingId;
