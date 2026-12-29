@@ -72,13 +72,6 @@ public class AddressUtil {
                 port = hostAndPort.getPort();
             }
 
-            // Galaxite closes both NetherNet channels before NetworkSettings.
-            // Explicit schemes were handled above and keep their selected transport.
-            if (BedrockProtocolVersion.BEDROCK_LATEST.equals(version) && port == ServerAddress.DEFAULT_BEDROCK_PORT
-                    && ("play.galaxite.net".equalsIgnoreCase(hostAndPort.getHost()) || "play.galaxite.net.".equalsIgnoreCase(hostAndPort.getHost()))) {
-                return new BedrockRakNetAddress(hostAndPort.getHost(), port, null);
-            }
-
             if (version == null || version.olderThan(LegacyProtocolVersion.r1_3_1tor1_3_2) || version.equals(BedrockProtocolVersion.BEDROCK_LATEST)) {
                 return new InetSocketAddress(hostAndPort.getHost(), port);
             } else {

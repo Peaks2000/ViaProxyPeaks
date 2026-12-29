@@ -46,6 +46,7 @@ import dev.kastle.netty.channel.nethernet.signaling.*;
 import net.raphimc.viaproxy.util.bedrock.BedrockNetherNetIdentity;
 import net.raphimc.viaproxy.util.bedrock.BedrockNetherNetIdentitySignaling;
 import net.raphimc.viaproxy.util.bedrock.BedrockHttpSignaling;
+import net.raphimc.viabedrock.netty.nethernet.NetworkSettingsHandshake;
 import net.raphimc.viaproxy.util.bedrock.WebRtcNativeLibrary;
 
 import java.net.SocketAddress;
@@ -54,6 +55,16 @@ import java.net.InetSocketAddress;
 public class BedrockProxyConnection extends ProxyConnection {
 
     private AuthData netherNetAuth;
+    private boolean automatic;
+    private NetworkSettingsHandshake negotiation;
+
+    public void enableTransportFallback() {
+        this.automatic = true;
+    }
+
+    public boolean isRetrying() {
+        return this.negotiation != null && this.negotiation.closedEarly();
+    }
 
     public BedrockProxyConnection(final ChannelInitializer<Channel> channelInitializer, final Channel c2p) {
         super(channelInitializer, c2p);
@@ -117,7 +128,14 @@ public class BedrockProxyConnection extends ProxyConnection {
         }
         if (netherNetSignaling == null) {
             final BedrockHttpSignaling http = new BedrockHttpSignaling((InetSocketAddress) serverAddress, identity);
-            bootstrap.channelFactory(http::newChannel);
+            bootstrap.channelFactory(() -> {
+                final var channel = http.newChannel();
+                if (this.automatic) {
+                    this.negotiation = new NetworkSettingsHandshake();
+                    channel.pipeline().addLast(this.negotiation);
+                }
+                return channel;
+            });
         } else {
             final var signaling = new BedrockNetherNetIdentitySignaling(netherNetSignaling, identity);
             final var factory = NetherNetChannelFactory.client(WebRtcNativeLibrary.factory(), signaling);

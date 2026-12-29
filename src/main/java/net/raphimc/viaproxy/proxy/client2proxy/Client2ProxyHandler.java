@@ -56,6 +56,8 @@ import net.raphimc.viaproxy.proxy.util.*;
 import net.raphimc.viaproxy.util.*;
 import net.raphimc.viaproxy.util.logging.Logger;
 import net.raphimc.viaproxy.util.address.BedrockWorldAddress;
+import net.raphimc.viaproxy.util.address.BedrockRakNetAddress;
+import net.raphimc.viabedrock.netty.nethernet.NetworkSettingsHandshake;
 
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -323,7 +325,11 @@ public class Client2ProxyHandler extends SimpleChannelInboundHandler<Packet> {
             handshakePort = clientHandshakeAddress.getPort();
         }
 
-        this.proxyConnection.connectToServer(serverAddress, serverVersion).addListeners((ThrowingChannelFutureListener) f -> {
+        final ProxyConnection attempt = this.proxyConnection;
+        final boolean automatic = intendedState == IntendedState.LOGIN && serverAddress.getClass() == InetSocketAddress.class
+                && !((InetSocketAddress) serverAddress).isUnresolved() && attempt instanceof BedrockProxyConnection;
+        if (automatic) ((BedrockProxyConnection) attempt).enableTransportFallback();
+        attempt.connectToServer(serverAddress, serverVersion).addListeners((ThrowingChannelFutureListener) f -> {
             if (f.isSuccess()) {
                 f.channel().eventLoop().submit(() -> { // Reschedule so the packets get sent after the channel is fully initialized and active
                     if (ViaProxy.getConfig().getBackend().useHaProxy()) {
@@ -353,6 +359,15 @@ public class Client2ProxyHandler extends SimpleChannelInboundHandler<Packet> {
             }
         }, (ThrowingChannelFutureListener) f -> {
             if (!f.isSuccess()) {
+                if (automatic && f.cause() instanceof NetworkSettingsHandshake.EarlyClose) {
+                    f.channel().close();
+                    attempt.getC2P().eventLoop().execute(() -> {
+                        if (!attempt.getC2P().isActive() || this.proxyConnection != attempt) return;
+                        final var fallback = new BedrockRakNetAddress((InetSocketAddress) serverAddress);
+                        this.connect(fallback, serverVersion, clientVersion, intendedState, clientHandshakeAddress, userOptions, handshakeParts);
+                    });
+                    return;
+                }
                 Logger.LOGGER.error("Error while connecting to the backend server", f.cause());
                 this.proxyConnection.kickClient("§cConnect failed: " + f.cause().getClass().getSimpleName() + "\n§c" + f.cause().getMessage());
             }
